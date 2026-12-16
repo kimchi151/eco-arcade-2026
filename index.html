@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6ff">
+<meta name="referrer" content="no-referrer">
+<title>에코 아케이드 | 2026 1학년 환경보호 게임 전시회</title>
+<meta name="description" content="1학년 1반부터 5반까지 40개 모둠이 만든 환경보호 게임. 모둠별 소개 이미지와 게임 방법을 살펴보고 직접 플레이해 보세요.">
+<link rel="icon" type="image/svg+xml" href="leafpad.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="games.js"></script>
+<script defer src="art.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 4.3 13.5C-2.3 6.4 6.1-.9 12 5.7 17.9-.9 26.3 6.4 19.7 13.5Z"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.55"/><circle cx="16" cy="8" r="1.55"/><circle cx="8" cy="16" r="1.55"/><circle cx="16" cy="16" r="1.55"/><circle cx="12" cy="12" r="1.55"/></g></g></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5v17L20 12Z" fill="currentColor"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M13 3h8v8m0-8L10 14"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m10 8 3-3a4.25 4.25 0 0 1 6 6l-3 3m-2 2-3 3a4.25 4.25 0 0 1-6-6l3-3m1.25 5L15 9"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="alien" viewBox="0 0 26 22"><g fill="currentColor" stroke="none"><path d="M4 0h2v2H4zm16 0h2v2h-2zM6 2h2v2H6zm12 0h2v2h-2zM4 8h2V6h2V4h10v2h2v2h2v2h2v2h2v6h-3v-5h-2v5H5v-5H3v5H0v-6h2v-2h2zM5 18v2H2v2h5v-4zm14 0v4h5v-2h-3v-2z"/><path fill="#faf8ff" d="M7 10h3v3H7zm9 0h3v3h-3z"/></g></symbol>
+</svg>
+<a class="skip" href="#gallery">게임 목록으로 건너뛰기</a>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="./index.html" aria-label="에코 아케이드 처음으로">
+      <img src="leafpad.svg" width="43" height="38" alt="">
+      <canvas id="wordmark" width="179" height="16" aria-hidden="true"></canvas>
+    </a>
+    <nav aria-label="전시 메뉴">
+      <button id="aboutOpen" aria-label="전시 소개"><svg><use href="#more"/></svg><span>전시 소개</span></button>
+      <button id="saved" aria-pressed="false"><svg><use href="#heart"/></svg>찜한 게임 <span id="saveCount">0</span></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="heroTitle">
+    <canvas id="land" aria-hidden="true"></canvas>
+    <div class="pitch">
+      <div class="eyebrow"><i aria-hidden="true"></i>2026 <span>1학년 게임 전시회</span></div>
+      <h1 id="heroTitle"><span class="sr">지구를 구해라!</span><canvas id="headline" aria-hidden="true"></canvas></h1>
+      <p>우리 학년 40개 모둠이 만든 환경보호 게임에 도전해 보세요!</p>
+      <button id="random" class="primary"><svg><use href="#dice"/></svg>랜덤 플레이</button>
+    </div>
+  </section>
+  <section id="gallery" tabindex="-1" aria-labelledby="galleryTitle">
+    <div class="toolbar">
+      <h2><svg aria-hidden="true"><use href="#alien"/></svg><span id="galleryTitle">게임 모아보기</span><b id="amount" aria-live="polite">40</b></h2>
+      <label class="search"><svg aria-hidden="true"><use href="#find"/></svg><input id="query" type="search" autocomplete="off" aria-label="게임 검색" placeholder="작품명, 반, 모둠 검색"></label>
+    </div>
+    <div class="filters" id="classes" role="group" aria-label="학급 필터"></div>
+    <div id="grid"></div>
+    <div id="empty" hidden>
+      <img src="leafpad.svg" alt="" width="54" height="48">
+      <h3></h3><p></p><button id="reset" class="secondary">모든 게임 보기</button>
+    </div>
+    <noscript>전시를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  </section>
+</main>
+<footer class="wrap"><span><img src="leafpad.svg" width="23" alt=""> 2026 게임 활용 환경보호 프로젝트</span><a href="#">맨 위로 ↑</a></footer>
+<dialog id="detail" aria-labelledby="gameTitle">
+  <div class="detailTop"><div id="identity"></div><div class="actions">
+    <button class="icon fav" id="like" aria-label="이 게임 찜하기" title="찜하기"><svg><use href="#heart"/></svg></button>
+    <button class="icon" id="copy" aria-label="작품 링크 복사" title="작품 링크 복사"><svg><use href="#link"/></svg></button>
+    <button class="icon" data-close aria-label="작품 닫기" autofocus><svg><use href="#close"/></svg></button>
+  </div></div>
+  <div class="detailScroll">
+    <h2 id="gameTitle"></h2>
+    <div class="presentation">
+      <div class="media">
+        <button id="poster" aria-label="소개 이미지 확대"></button>
+        <div id="player" hidden></div>
+        <div id="mediaBar"></div>
+      </div>
+      <div class="directions">
+        <p id="intro"></p>
+        <h3>게임 방법</h3>
+        <ol id="rules"></ol>
+        <div id="buttons"></div>
+      </div>
+    </div>
+  </div>
+  <div class="detailBottom"><button id="prev"><svg><use href="#prev"/></svg>이전 작품</button><span id="number"></span><button id="next">다음 작품<svg><use href="#next"/></svg></button></div>
+  <span id="notice" role="status"></span>
+</dialog>
+<dialog id="enlarge" aria-label="소개 이미지 크게 보기"><button data-close aria-label="확대 닫기" class="icon"><svg><use href="#close"/></svg></button><div id="largeArt"></div></dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <button class="icon" data-close aria-label="전시 소개 닫기"><svg><use href="#close"/></svg></button>
+  <img src="leafpad.svg" alt="" width="54">
+  <h2 id="aboutTitle">게임 활용 환경보호 프로젝트</h2>
+  <p>펭귄 가족이 길을 건너려면 어떻게 해야 할까요? 바다에서 쓰레기를 주워 산소로 바꿀 수 있다면요?</p>
+  <p>2026년 1학년 1반부터 5반까지, 40개 모둠이 환경 문제를 게임의 규칙과 이야기로 만들었어요. 같은 주제를 각자 어떻게 풀었는지 비교하며 즐겨 보세요.</p>
+  <h3>전시 즐기기</h3>
+  <ul><li>작품을 열면 모둠의 발표 자료와 기획서를 바탕으로 정리한 게임 방법을 볼 수 있어요.</li>
+  <li>게임은 MakeCode Arcade에서 불러와요. 실행 링크가 없는 작품은 소개와 게임 방법만 제공해요.</li>
+  <li>하트로 찜한 작품은 지금 쓰는 브라우저에만 저장돼요.</li></ul>
+  <button data-close class="primary">게임 둘러보기</button>
+</dialog>
+</body>
+</html>
