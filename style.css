@@ -417,3 +417,11 @@ dialog::backdrop{background:#18102ca6;backdrop-filter:blur(4px)}
 @media (orientation:portrait){
  #detail.widePlay[open] #player:not([hidden]) iframe{width:min(100cqw,calc((100cqh - 60px)*.83333));height:min(120cqw,calc(100cqh - 60px));margin-top:50px}
 }
+
+.rateLogin{color:#5531ac;background:#fff;border:1.5px solid #9776dc;border-radius:9px;font-size:14px;font-weight:800;min-height:39px;padding:6px 12px;margin-top:10px;width:100%}
+.rateLogin:hover,.rateLogin:focus-visible{background:#ece5ff}
+#detail:not(:has(#player:not([hidden]))) .directions #buttons{order:-2;margin:0 0 12px}
+#detail:not(:has(#player:not([hidden]))) .directions #rating{order:1;margin:6px 0 4px}
+#detail:has(#player:not([hidden])) .directions #rating{order:-1;margin:0 0 14px}
+#detail:has(#player:not([hidden])) .directions #buttons{order:0;margin:0 0 4px}
+#detail:has(#player:not([hidden])) .directions #rules{margin-bottom:12px}

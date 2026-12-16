@@ -8,10 +8,10 @@
 <title>에코 아케이드 | 2026 1학년 환경보호 게임 전시회</title>
 <meta name="description" content="1학년 1반부터 5반까지 40개 모둠이 만든 환경보호 게임. 모둠별 소개 이미지와 게임 방법을 살펴보고 직접 플레이해 보세요.">
 <link rel="icon" type="image/svg+xml" href="leafpad.svg">
-<link rel="stylesheet" href="style.css?v=4">
-<script defer src="games.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="games.js?v=5"></script>
 <script defer src="art.js?v=2"></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -104,7 +104,7 @@
   <h3>전시 즐기기</h3>
   <ul><li>작품을 열면 모둠의 발표 자료와 기획서를 바탕으로 정리한 게임 방법을 볼 수 있어요.</li>
   <li>게임은 MakeCode Arcade에서 불러와요. 실행 링크가 없는 작품은 소개와 게임 방법만 제공해요.</li>
-  <li>첫 로그인에서 학번과 숫자 네 자리로 비밀번호를 정하세요. 자신의 학번으로 게임을 시작하면 작품별로 한 번씩 별점을 남길 수 있어요.</li>
+  <li>게임은 로그인 없이 바로 시작할 수 있어요. 별점을 남기려면 첫 로그인에서 학번과 숫자 네 자리로 비밀번호를 정하세요. 별점은 한 학번으로 작품마다 한 번만 등록할 수 있어요.</li>
   <li>하트로 찜한 작품은 지금 쓰는 브라우저에만 저장돼요.</li></ul>
   <button data-close class="primary">게임 둘러보기</button>
 </dialog>
@@ -112,7 +112,7 @@
   <button data-close class="icon" type="button" aria-label="로그인 창 닫기"><svg><use href="#close"/></svg></button>
   <img src="leafpad.svg" width="51" height="45" alt="">
   <h2 id="accessTitle">학생 로그인</h2>
-  <p id="loginNote">게임을 시작하려면 학번과 비밀번호를 입력하세요. 처음이라면 이 게임 전시회에서만 쓸 숫자 네 자리를 정해 주세요.</p>
+  <p id="loginNote">별점을 남기려면 학번과 비밀번호를 입력하세요. 처음이라면 이 게임 전시회에서만 쓸 숫자 네 자리를 정해 주세요.</p>
   <form id="loginForm" autocomplete="off" novalidate>
     <label for="schoolId">학번 <span>5자리</span></label>
     <input id="schoolId" inputmode="numeric" pattern="[0-9]{5}" required maxlength="5" autocomplete="off" placeholder="예) 10101" aria-describedby="studentNote">

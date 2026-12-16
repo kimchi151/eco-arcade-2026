@@ -102,15 +102,15 @@
     clearTimeout(toast);$('notice').textContent=text;
     toast=setTimeout(()=>$('notice').textContent='',2800);
   }
-  // The public bundle only knows how many parts each entry has.
+  // Public games play independently of the authenticated rating service.
   const endpoint='https://ikdgncfpbrigppibdnyd.supabase.co/rest/v1/rpc/eco_arcade_2026';
   const apiKey='sb_publishable_mLM9kDrxoyLHOK4_XlLxQA_atoppj-i';
   const tabKey='eco26:session';
   const access=$('access'), form=$('loginForm');
-  const tickets=new Map(), picks=new Map(), pendingVotes=new Set();
+  const picks=new Map(), pendingVotes=new Set();
   const startText=$('loginNote').textContent;
-  let session='',expires=0,expiryTimer,loadingSession=false,loginRound=0,launchRound=0,waitingFor=null,loginBusy=false;
-  let scores={},partUrls=[],loadingPlay=false,confirmed=false,screenButton=null;
+  let session='',expires=0,expiryTimer,loadingSession=false,loginRound=0,loginBusy=false;
+  let scores={},confirmed=false,screenButton=null;
   const validToken=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
   const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
   const encode=s=>new TextEncoder().encode(s);
@@ -156,12 +156,12 @@
     $('account').title=session?'이 기기에서 로그아웃':'학생 로그인';
   }
   function resetAccount(){
-    clearTimeout(expiryTimer);session='';expires=0;tickets.clear();picks.clear();pendingVotes.clear();
-    partUrls=[];loadingSession=false;
+    clearTimeout(expiryTimer);session='';expires=0;picks.clear();pendingVotes.clear();
+    loadingSession=false;
     try{sessionStorage.removeItem(tabKey)}catch{}
     Object.values(scores).forEach(s=>s.mine=null);
     accountLabel();
-    if(current){stop();controls()}
+    if(current)ratingBox(current)
   }
   function installSession(tok,result){
     if(!validToken(tok)||!(result.ttl>0))throw Error('session');
@@ -174,7 +174,7 @@
   function expire(){
     if(!session)return;
     resetAccount();
-    if(current)message('로그인 시간이 끝났어요. 다시 로그인해 주세요.');
+    if(current)message('로그인 시간이 끝났어요. 별점은 다시 로그인 후 남겨 주세요.');
   }
   window.addEventListener('pageshow',()=>{if(session&&Date.now()>=expires)expire()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&Date.now()>=expires)expire()});
@@ -182,10 +182,10 @@
     let tok='';
     try{tok=sessionStorage.getItem(tabKey)}catch{}
     if(validToken(tok)){
-      loadingSession=true;accountLabel();if(current)controls();
+      loadingSession=true;accountLabel();if(current)ratingBox(current);
       try{
         const res=await rpc('restore',{token:tok});
-        if(res.ok){installSession(tok,res);if(current)controls();return}
+        if(res.ok){installSession(tok,res);if(current)ratingBox(current);return}
       }catch{}
       resetAccount();
     }
@@ -201,16 +201,15 @@
     $('loginNote').textContent=again?'지금 정한 비밀번호를 다시 입력하세요. 다음부터 이 학번은 같은 비밀번호로만 로그인할 수 있어요.':startText;
     $('loginSubmit').textContent=again?'비밀번호 설정하고 로그인':'로그인';
   }
-  function showLogin(g=null){
+  function showLogin(){
     if(loadingSession||access.open)return;
-    waitingFor=g?{game:g.id,part}:null;
     loginRound++;loginBusy=false;form.reset();setMode(false);$('repeatPin').readOnly=false;
     $('loginSubmit').disabled=false;$('editLogin').disabled=false;
     access.showModal();$('schoolId').focus({preventScroll:true});
   }
   access.addEventListener('close',()=>{
     if(access.open)return;
-    loginRound++;form.reset();waitingFor=null;setMode(false);
+    loginRound++;form.reset();setMode(false);
   });
   $('editLogin').onclick=()=>{setMode(false);$('schoolId').focus()};
   for(const id of ['schoolId','secretPin','repeatPin']){
@@ -245,11 +244,11 @@
         reject(res.code==='locked'?'비밀번호를 여러 번 틀렸어요. 10분 뒤 다시 시도해 주세요.':'학번이나 비밀번호를 다시 확인해 주세요.','secretPin');
         return;
       }
-      const requested=waitingFor;
       installSession(res.token,res);form.reset();access.close();
       if(current){
-        controls();
-        if(requested?.game===current.id){part=requested.part;launch()}
+        ratingBox(current);
+        const target=$('rating').querySelector('.starButton');
+        if(target)target.focus({preventScroll:true});
       }else $('account').focus({preventScroll:true});
     }catch{
       if(access.open&&loginRound===attempt)$('loginError').textContent='로그인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -281,8 +280,11 @@
       const my=el('div',{className:'rated'},[el('span',{textContent:'★'.repeat(mine)+'☆'.repeat(5-mine)}),el('strong',{textContent:mine+'점 · 참여 완료'})]);
       area.append(my);return;
     }
-    if(!session||!tickets.has(g.id)){
-      area.append(el('p',{textContent:'게임을 시작한 뒤 작품마다 한 번씩 별점을 줄 수 있어요.'}));return;
+    if(!session){
+      const signIn=action(loadingSession?'로그인 확인 중…':'로그인하고 별점 남기기',()=>showLogin(),'rateLogin');
+      signIn.disabled=loadingSession;
+      area.append(signIn,el('p',{textContent:'게임은 바로 플레이할 수 있어요. 별점은 작품마다 한 번만 남길 수 있어요.'}));
+      return;
     }
     const busy=pendingVotes.has(g.id),row=el('div',{className:'starRow'}),group=el('div',{className:'starGroup'});
     group.setAttribute('role','group');group.setAttribute('aria-label','나의 별점 1점부터 5점까지');
@@ -302,11 +304,15 @@
     area.append(row,el('p',{textContent:g.parts>1?'1탄과 2탄을 합쳐 한 번만 등록할 수 있어요. 등록 후에는 바꿀 수 없어요.':'별점을 고르고 등록을 눌러 주세요. 한 번 등록하면 바꿀 수 없어요.'}));
   }
   async function saveVote(g){
-    const token=session,ticket=tickets.get(g.id),stars=picks.get(g.id);
-    if(!token||!ticket||!stars||current!==g||pendingVotes.has(g.id)||scores[g.id]?.mine)return;
+    const token=session,stars=picks.get(g.id);
+    if(!token||!stars||current!==g||pendingVotes.has(g.id)||scores[g.id]?.mine)return;
     pendingVotes.add(g.id);ratingBox(g);
     try{
-      const res=await rpc('vote',{token,game:g.id,ticket,stars});
+      const permission=await rpc('play',{token,game:g.id});
+      if(token!==session)return;
+      if(!permission.ok&&permission.code==='expired'){expire();return}
+      if(!permission.ok||!validToken(permission.ticket))throw Error('no ticket');
+      const res=await rpc('vote',{token,game:g.id,ticket:permission.ticket,stars});
       if(session!==token)return;
       if(!res.ok){
         if(res.code==='expired'){expire();return}
@@ -340,13 +346,14 @@
   }
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&screenButton)closeWide()});
   function stop(){
-    launchRound++;loadingPlay=false;partUrls=[];closeWide();
+    closeWide();
     $('player').replaceChildren();
     $('player').hidden=true;$('poster').hidden=false;inPlayer=false;
   }
-  function mountGame(){
-    const url=partUrls[part];
+  function launch(){
+    const url=current?.links?.[part];
     if(!url)return;
+    if(!/^https:\/\/(?:arcade\.)?makecode\.com\/(?:S?\d{5}(?:-\d{5}){3}|_[a-zA-Z0-9]+)$/.test(url))return;
     const id=new URL(url).pathname.split('/').pop();
     const frame=el('iframe',{title:current.title+' 실행 화면',allow:'fullscreen; gamepad; autoplay',referrerPolicy:'no-referrer',allowFullscreen:true});
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-forms');
@@ -355,27 +362,6 @@
     $('player').replaceChildren(frame);
     controls();frame.focus({preventScroll:true});
     detail.querySelector('.detailScroll').scrollTop=0;
-  }
-  async function launch(){
-    if(!current?.parts||loadingPlay||loadingSession)return;
-    if(session&&Date.now()>=expires)expire();
-    if(!session){showLogin(current);return}
-    if(inPlayer&&partUrls[part]){mountGame();return}
-    const game=current,token=session,req=++launchRound;
-    loadingPlay=true;controls();
-    try{
-      const r=await rpc('play',{token,game:game.id});
-      if(req!==launchRound||current!==game||session!==token)return;
-      if(!r.ok&&r.code==='expired'){expire();showLogin(current);return}
-      if(!r.ok||!validToken(r.ticket)||!Array.isArray(r.urls)||r.urls.length!==game.parts||
-        !r.urls.every(s=>/^https:\/\/(?:arcade\.)?makecode\.com\/(?:S?\d{5}(?:-\d{5}){3}|_[a-zA-Z0-9]+)$/.test(s)))throw Error('play link');
-      loadingPlay=false;partUrls=r.urls;tickets.set(game.id,r.ticket);
-      refreshTotals(r);mountGame();
-    }catch{
-      if(req===launchRound&&current===game)message('게임을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도하세요.');
-    }finally{
-      if(req===launchRound&&loadingPlay){loadingPlay=false;controls()}
-    }
   }
   function controls(){
     const g=current;
@@ -399,18 +385,17 @@
           if(part===i)return;
           part=i;
           if(inPlayer)launch();else{controls();$('buttons').querySelectorAll('.partChoices button')[part].focus({preventScroll:true})}
-        });press(b,part===i);b.disabled=loadingPlay;tabs.append(b);
+        });press(b,part===i);tabs.append(b);
       }
       buttons.append(tabs);
     }
     if(!inPlayer){
-      const start=action(icon('play')+(loadingPlay?'게임 불러오는 중…':loadingSession?'로그인 확인 중…':session?'게임 플레이':'로그인하고 플레이'),launch,'primary');
-      start.disabled=loadingSession||loadingPlay;
+      const start=action(icon('play')+'게임 플레이',launch,'primary');
       buttons.append(el('div',{className:'playRow'},[start]));
     }else{
       buttons.append(el('p',{textContent:'화면 아래의 방향키와 A·B 버튼을 누르세요. 전체 화면을 선택하면 더 크게 즐길 수 있어요.'}));
-      buttons.append(el('a',{className:'direct',href:partUrls[part],target:'_blank',rel:'noopener noreferrer',innerHTML:'새 탭에서 게임 열기 '+icon('external')}));
     }
+    buttons.append(el('a',{className:'direct',href:g.links[part],target:'_blank',rel:'noopener noreferrer',innerHTML:'새 탭에서 게임 열기 '+icon('external')}));
   }
   function expand(){
     $('largeArt').replaceChildren(imageFor(current,true));
