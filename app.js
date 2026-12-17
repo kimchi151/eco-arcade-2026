@@ -301,7 +301,7 @@
       btn.title=n+'점';btn.setAttribute('aria-label',n+'점');group.append(btn);
     }
     paint();row.append(group,save);
-    area.append(row,el('p',{textContent:g.parts>1?'1탄과 2탄을 합쳐 한 번만 등록할 수 있어요. 등록 후에는 바꿀 수 없어요.':'별점을 고르고 등록을 눌러 주세요. 한 번 등록하면 바꿀 수 없어요.'}));
+    area.append(row,el('p',{textContent:g.modes?'두 모드를 합쳐 별점은 한 번만 등록할 수 있어요. 등록 후에는 바꿀 수 없어요.':g.parts>1?'1탄과 2탄을 합쳐 한 번만 등록할 수 있어요. 등록 후에는 바꿀 수 없어요.':'별점을 고르고 등록을 눌러 주세요. 한 번 등록하면 바꿀 수 없어요.'}));
   }
   async function saveVote(g){
     const token=session,stars=picks.get(g.id);
@@ -355,9 +355,10 @@
     if(!url)return;
     if(!/^https:\/\/(?:arcade\.)?makecode\.com\/(?:S?\d{5}(?:-\d{5}){3}|_[a-zA-Z0-9]+)$/.test(url))return;
     const id=new URL(url).pathname.split('/').pop();
-    const frame=el('iframe',{title:current.title+' 실행 화면',allow:'fullscreen; gamepad; autoplay',referrerPolicy:'no-referrer',allowFullscreen:true});
+    const frame=el('iframe',{title:current.title+(current.modes?' · '+current.modes[part]:'')+' 실행 화면',allow:'fullscreen; gamepad; autoplay',referrerPolicy:'no-referrer',allowFullscreen:true});
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-forms');
-    frame.src='https://arcade.makecode.com/---run?id='+encodeURIComponent(id);
+    const rev=current.revision?'&v='+encodeURIComponent(current.revision):'';
+    frame.src='https://arcade.makecode.com/---run?id='+encodeURIComponent(id)+rev;
     inPlayer=true;$('poster').hidden=true;$('player').hidden=false;
     $('player').replaceChildren(frame);
     controls();frame.focus({preventScroll:true});
@@ -380,17 +381,22 @@
     }
     if(g.parts>1){
       const tabs=el('div',{className:'partChoices'});
+      tabs.setAttribute('role','group');
+      tabs.setAttribute('aria-label',g.modes?'플레이 모드 선택':'게임 단계 선택');
       for(let i=0;i<g.parts;i++){
-        const b=action(i?'2탄 · 고급':'1탄 · 초급',()=>{
+        const b=action('',()=>{
           if(part===i)return;
           part=i;
           if(inPlayer)launch();else{controls();$('buttons').querySelectorAll('.partChoices button')[part].focus({preventScroll:true})}
-        });press(b,part===i);tabs.append(b);
+        });
+        b.textContent=g.modes?.[i]||(i?'2탄 · 고급':'1탄 · 초급');
+        press(b,part===i);tabs.append(b);
       }
       buttons.append(tabs);
     }
     if(!inPlayer){
       const start=action(icon('play')+'게임 플레이',launch,'primary');
+      if(g.modes)start.setAttribute('aria-label',g.modes[part]+' 게임 플레이');
       buttons.append(el('div',{className:'playRow'},[start]));
     }else{
       buttons.append(el('p',{textContent:'화면 아래의 방향키와 A·B 버튼을 누르세요. 전체 화면을 선택하면 더 크게 즐길 수 있어요.'}));
